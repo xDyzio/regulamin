@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regulamin • LandChest</title>
+<style>
+:root {
+  --bg: #0b0d12;
+  --surface: #131722;
+  --surface-2: #191f2e;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #eef2f7;
+  --muted: #98a2b3;
+  --accent: #22c55e;
+  --accent-2: #f59e0b;
+  --accent-glow: rgba(34, 197, 94, 0.22);
+  --badge-bg: rgba(34, 197, 94, 0.14);
+  --badge-text: #86efac;
+  --radius: 16px;
+}
+
+body.theme-minecraft {
+  --accent: #22c55e;
+  --accent-2: #eab308;
+  --accent-glow: rgba(34, 197, 94, 0.22);
+  --badge-bg: rgba(34, 197, 94, 0.14);
+  --badge-text: #86efac;
+}
+
+body.theme-discord {
+  --accent: #5865f2;
+  --accent-2: #a855f7;
+  --accent-glow: rgba(88, 101, 242, 0.25);
+  --badge-bg: rgba(88, 101, 242, 0.16);
+  --badge-text: #c7d2fe;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.35s ease;
+}
+
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 12%, var(--accent-glow), transparent 42%),
+    radial-gradient(circle at 85% 82%, rgba(168, 85, 247, 0.10), transparent 45%);
+  transition: background 0.4s ease;
+}
+
+.view {
+  display: none;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.view.active {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+.home-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 48px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.home-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.home-title {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.home-subtitle {
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.server-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.meta-pill span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.meta-pill code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  color: #86efac;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  padding: 28px 26px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.choice-card:hover {
+  transform: translateY(-4px);
+  background: var(--surface-2);
+}
+
+.choice-card.mc:hover {
+  border-color: rgba(34, 197, 94, 0.55);
+  box-shadow: 0 18px 40px -15px rgba(34, 197, 94, 0.35);
+}
+
+.choice-card.dc:hover {
+  border-color: rgba(88, 101, 242, 0.65);
+  box-shadow: 0 18px 40px -15px rgba(88, 101, 242, 0.4);
+}
+
+.choice-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  margin-bottom: 18px;
+  font-weight: 700;
+}
+
+.choice-card.mc .choice-icon {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.28);
+}
+
+.choice-card.dc .choice-icon {
+  background: rgba(88, 101, 242, 0.16);
+  color: #a5b4fc;
+  border: 1px solid rgba(88, 101, 242, 0.32);
+}
+
+.choice-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.choice-card.mc .choice-tag {
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+
+.choice-card.dc .choice-tag {
+  background: rgba(88, 101, 242, 0.16);
+  color: #c7d2fe;
+}
+
+.choice-card h2 {
+  font-size: 1.35rem;
+  font-weight: 750;
+  margin-bottom: 8px;
+}
+
+.choice-card p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-bottom: 22px;
+}
+
+.choice-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.choice-card.mc .choice-cta {
+  color: #4ade80;
+}
+
+.choice-card.dc .choice-cta {
+  color: #a5b4fc;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(11, 13, 18, 0.82);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.back-btn:hover {
+  background: var(--surface-2);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateX(-2px);
+}
+
+.switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.switch-btn:hover {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.page-hero {
+  margin-bottom: 24px;
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero::after {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: var(--accent-glow);
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  margin-bottom: 12px;
+}
+
+.page-hero h1 {
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+.page-hero p {
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+
+.quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.quick-nav a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 7px 13px;
+  border-radius: 10px;
+  transition: all 0.18s ease;
+}
+
+.quick-nav a:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.rules-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rule-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  scroll-margin-top: 84px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  flex-shrink: 0;
+}
+
+.section-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.rule-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.95rem;
+}
+
+.rule-bullet {
+  color: var(--accent);
+  font-weight: 800;
+  line-height: 1.55;
+  flex-shrink: 0;
+}
+
+.rule-text strong {
+  color: #ffffff;
+  font-weight: 650;
+}
+
+.placeholder-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(234, 179, 8, 0.16);
+  color: #fde047;
+  font-weight: 700;
+  font-size: 0.88em;
+}
+
+.bottom-bar {
+  margin-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .choice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-hero,
+  .rule-section {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+<body class="theme-minecraft">
+<div class="bg-glow"></div>
+
+<section id="view-home" class="view active">
+  <div class="home-wrap">
+    <header class="home-header">
+      <div class="eyebrow">Centrum zasad i informacji • LandChest</div>
+      <h1 class="home-title">Wybierz regulamin</h1>
+      <p class="home-subtitle">
+        Przejdź do wybranego regulaminu, aby zapoznać się z pełnymi zasadami obowiązującymi na serwerze lub społeczności.
+      </p>
+      <div class="server-meta">
+        <div class="meta-pill"><span>IP:</span> <code>LandChest..aternos.me:12721</code></div>
+        <div class="meta-pill"><span>Wersja:</span> <strong>1.21.4</strong></div>
+      </div>
+    </header>
+
+    <div class="choice-grid">
+      <button type="button" class="choice-card mc" onclick="navigateTo('minecraft')">
+        <div>
+          <div class="choice-icon">⚔️</div>
+          <span class="choice-tag">Tryb ChestPvP</span>
+          <h2>Serwer Minecraft</h2>
+          <p>
+            Zasady ogólne, dozwolone i zakazane modyfikacje, walka PvP, anty-logout, sojusze, skrzynie, taryfikator kar oraz postanowienia końcowe.
+          </p>
+        </div>
+        <div class="choice-cta">Otwórz regulamin Minecraft →</div>
+      </button>
+
+      <button type="button" class="choice-card dc" onclick="navigateTo('discord')">
+        <div>
+          <div class="choice-icon">💬</div>
+          <span class="choice-tag">Społeczność</span>
+          <h2>Serwer Discord</h2>
+          <p>
+            Kultura wypowiedzi, zasady korzystania z kanałów tekstowych, głosowych i ticketów, reklamy, kary oraz postanowienia końcowe.
+          </p>
+        </div>
+        <div class="choice-cta">Otwórz regulamin Discord →</div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="view-minecraft" class="view">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="back-btn" onclick="navigateTo('home')">← Wróć do wyboru</button>
+      <button type="button" class="switch-btn" onclick="navigateTo('discord')">Przejdź do regulaminu Discord →</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="page-hero">
+      <div class="badge">⚔️ Serwer Minecraft • Tryb ChestPvP</div>
+      <h1>Regulamin Serwera Minecraft</h1>
+      <p>Pełny regulamin rozgrywki na serwerze Minecraft w trybie ChestPvP. Przestrzeganie poniższych zasad jest obowiązkowe dla każdego gracza.</p>
+    </div>
+
+    <nav class="quick-nav" aria-label="Sekcje regulaminu Minecraft">
+      <a href="#mc-1">1. Zasady Ogólne</a>
+      <a href="#mc-2">2. Cheaty i Modyfikacje</a>
+      <a href="#mc-3">3. PvP i Rozgrywka</a>
+      <a href="#mc-4">4. Kary</a>
+      <a href="#mc-5">5. Postanowienia Końcowe</a>
+    </nav>
+
+    <div class="rules-stack">
+      <article id="mc-1" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">1</div>
+          <h2>Zasady Ogólne</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Szanuj innych graczy.</strong> Każdy członek społeczności zasługuje na traktowanie z szacunkiem, niezależnie od poziomu umiejętności, stażu na serwerze czy posiadanego ekwipunku.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz obrażania, wyzywania i nękania.</strong> Niedozwolone są wulgaryzmy kierowane w stronę innych osób, prowokacje, groźby, zastraszanie, toksyczne zachowanie oraz jakiekolwiek formy nękania lub uprzykrzania gry innym uczestnikom.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz reklamowania innych serwerów i Discordów.</strong> Zabronione jest promowanie innych serwerów Minecraft, serwerów Discord, stron internetowych, mediów społecznościowych czy transmisji bez wyraźnej zgody administracji — dotyczy to zarówno czatu publicznego, jak i wiadomości prywatnych.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz podszywania się pod administrację.</strong> Nie wolno używać nicków, przedrostków, skórek ani udawać członka zespołu administracyjnego w celu wprowadzenia innych graczy w błąd lub uzyskania korzyści.</div>
+          </li>
+        </ul>
+      </article>
+
+      <article id="mc-2" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">2</div>
+          <h2>Cheaty i Modyfikacje</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz używania cheatów, hacków i klientów dających przewagę.</strong> Całkowicie zabronione jest korzystanie z nielegalnego oprogramowania, wspomagaczy walki, ruchu czy ekwipunku, a także zmodyfikowanych klientów zapewniających nieuczciwą przewagę nad innymi graczami.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz używania X-Ray.</strong> Surowo zabronione są wszelkie paczki tekstur, modyfikacje, shadery lub ustawienia pozwalające widzieć przez bloki, lokalizować skrzynie, graczy lub ukryte elementy mapy.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz używania autoclickera.</strong> Korzystanie z autoclickerów, makr, skryptów automatycznie klikających lub innych narzędzi sztucznie zwiększających częstotliwość kliknięć jest zabronione.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Dozwolone są mody kosmetyczne (np. OptiFine).</strong> Gracze mogą korzystać wyłącznie z modyfikacji czysto kosmetycznych oraz poprawiających wydajność i płynność działania gry (takich jak np. OptiFine), pod warunkiem że nie dają one żadnej przewagi w rozgrywce ani nie łamią pozostałych punktów regulaminu.</div>
+          </li>
+        </ul>
+      </article>
+
+      <article id="mc-3" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">3</div>
+          <h2>PvP i Rozgrywka</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zasady walk i sojuszy (ChestPvP).</strong> Walki na arenach odbywają się zgodnie z mechaniką trybu ChestPvP. Ustalony limit osób w sojuszu (teamie) wynosi <span class="placeholder-tag">[WPISZ LICZBĘ]</span> graczy — zawieranie większych sojuszy lub nieuczciwe dobieranie się przeciwko pojedynczym osobom wbrew zasadom trybu jest zabronione.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Anty-Logout i uczciwa walka.</strong> Opuszczenie serwera podczas aktywnej walki lub próba uniknięcia śmierci poprzez wyjście z gry jest traktowane jako naruszenie zasad rozgrywki i wiąże się z konsekwencjami przewidzianymi przez system oraz regulamin. Zakazane jest również celowe nabijanie statystyk (np. zabójstw) w zmowie z innymi graczami.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Skrzynie i strefy na mapie.</strong> Zabronione jest celowe blokowanie przejść, wyjść ze stref bezpiecznych, utrudnianie innym dostępu do skrzyń z łupem w sposób nieuczciwy lub próby wynoszenia/wykorzystywania przedmiotów w miejscach do tego nieprzeznaczonych.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Nie wykorzystuj błędów serwera.</strong> Wszelkie błędy gry, bugi pluginów, luki mapy, duplikowanie przedmiotów czy nieprawidłowe działanie mechanik serwerowych są surowo zakazane.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Znalezione błędy zgłaszaj administracji.</strong> Jeśli zauważysz jakikolwiek błąd lub lukę na serwerze, nie wykorzystuj go i nie rozpowszechniaj — zgłoś go niezwłocznie administracji, aby mógł zostać naprawiony.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz omijania kar.</strong> Tworzenie nowych kont (multikont), zmiana adresu IP, proszenie innych graczy o wejście na serwer w celu obejścia mute, kicka lub bana jest surowo zabronione i skutkuje zaostrzeniem kary.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Administracja nie odpowiada za utracone przedmioty.</strong> Administracja nie zwraca przedmiotów, ekwipunku ani statystyk utraconych w wyniku walk PvP, śmierci na arenie, nieuwagi gracza, problemów z połączeniem internetowym po stronie gracza czy działania mechanik trybu ChestPvP.</div>
+          </li>
+        </ul>
+      </article>
+
+      <article id="mc-4" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">4</div>
+          <h2>Kary</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Za złamanie regulaminu można otrzymać mute, kicka lub bana.</strong> W zależności od rodzaju oraz wagi przewinienia administracja może nałożyć blokadę czatu (mute), wyrzucenie z serwera (kick), blokadę czasową lub blokadę stałą (ban).</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Długość kary zależy od administracji.</strong> Czas trwania nałożonej kary jest ustalany indywidualnie przez administrację na podstawie okoliczności zdarzenia, szkodliwości czynu oraz wcześniejszej historii naruszeń danego gracza.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Poważne naruszenia mogą skutkować permanentnym banem.</strong> Rażące łamanie zasad — w szczególności używanie cheatów, X-Ray, autoclickera, omijanie kar, wykorzystywanie poważnych błędów serwera czy recydywa — może zakończyć się permanentnym banem bez możliwości szybkiego powrotu.</div>
+          </li>
+        </ul>
+      </article>
+
+      <article id="mc-5" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">5</div>
+          <h2>Postanowienia Końcowe</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Grając na serwerze akceptujesz regulamin.</strong> Każde wejście i rozgrywka na serwerze oznaczają pełne zapoznanie się z treścią niniejszego regulaminu oraz zobowiązanie do jego przestrzegania.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Administracja ma prawo do zmiany regulaminu.</strong> Treść regulaminu może być aktualizowana, uzupełniana lub modyfikowana przez administrację w dowolnym momencie wraz z rozwojem serwera i trybu ChestPvP.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Nieznajomość regulaminu nie zwalnia z jego przestrzegania.</strong> Fakt, że gracz nie przeczytał regulaminu lub nie znał konkretnego punktu, nie stanowi podstawy do anulowania kary ani usprawiedliwienia jego złamania.</div>
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="bottom-bar">
+      <button type="button" class="back-btn" onclick="navigateTo('home')">← Wróć do wyboru</button>
+      <button type="button" class="switch-btn" onclick="navigateTo('discord')">Przejdź do regulaminu Discord →</button>
+    </div>
+  </div>
+</section>
+
+<section id="view-discord" class="view">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="back-btn" onclick="navigateTo('home')">← Wróć do wyboru</button>
+      <button type="button" class="switch-btn" onclick="navigateTo('minecraft')">Przejdź do regulaminu Minecraft →</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="page-hero">
+      <div class="badge">💬 Społeczność • Serwer Discord</div>
+      <h1>Regulamin Discorda</h1>
+      <p>Zasady obowiązujące wszystkich uczestników serwera Discord. Korzystając z kanałów i funkcji serwera, zobowiązujesz się do ich przestrzegania.</p>
+    </div>
+
+    <nav class="quick-nav" aria-label="Sekcje regulaminu Discorda">
+      <a href="#dc-1">1. Zachowanie</a>
+      <a href="#dc-2">2. Kanały</a>
+      <a href="#dc-3">3. Kary</a>
+      <a href="#dc-4">4. Postanowienia</a>
+    </nav>
+
+    <div class="rules-stack">
+      <article id="dc-1" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">1</div>
+          <h2>Zachowanie</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Szanuj wszystkich użytkowników.</strong> Dbaj o przyjazną atmosferę na serwerze, odnoś się z szacunkiem do innych członków społeczności oraz administracji i unikaj zachowań powodujących konflikty.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz spamu i floodu.</strong> Nie wysyłaj wielu wiadomości jedna po drugiej w krótkim odstępie czasu, nie powtarzaj tych samych znaków, emotek, obrazków ani nie nadużywaj wielkich liter (CAPS LOCK) w sposób utrudniający czytanie czatu.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz wysyłania treści NSFW.</strong> Surowo zabronione jest publikowanie treści pornograficznych, erotycznych, drastycznych (gore), wulgarnych oraz wszelkich materiałów nieodpowiednich lub naruszających wytyczne społeczności Discord.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Zakaz reklam bez zgody administracji.</strong> Zabronione jest zamieszczanie reklam innych serwerów Discord, serwerów gier, kanałów, stron czy ofert bez uprzedniej zgody administracji — dotyczy to również wysyłania reklam w wiadomościach prywatnych do członków serwera.</div>
+          </li>
+        </ul>
+      </article>
+
+      <article id="dc-2" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">2</div>
+          <h2>Kanały</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Korzystaj z kanałów zgodnie z ich przeznaczeniem.</strong> Każda kategoria i kanał na serwerze posiada określony temat — umieszczaj wiadomości, media oraz dyskusje wyłącznie w odpowiednich do tego miejscach.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Nie nadużywaj pingów.</strong> Zakazane jest bezcelowe oznaczanie ról, administracji oraz innych użytkowników, a także nadużywanie wzmianek w celu zwrócenia na siebie uwagi lub prowokowania.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Nie twórz niepotrzebnych ticketów.</strong> System zgłoszeń (tickety) służy do konkretnych spraw, pytań, problemów lub zgłoszeń. Otwieranie pustych, żartobliwych lub wielokrotnych zgłoszeń bez powodu jest zabronione.</div>
+          </li>
+        </ul>
+      </article>
+
+      <article id="dc-3" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">3</div>
+          <h2>Kary</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Za łamanie regulaminu można otrzymać mute, kicka lub bana.</strong> Naruszenie zasad serwera może skutkować czasowym wyciszeniem (mute), wyrzuceniem z serwera (kick), blokadą czasową lub permanentnym usunięciem z serwera (ban), adekwatnie do popełnionego czynu.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Decyzje administracji są ostateczne.</strong> Rozstrzygnięcia podejmowane przez administrację w sprawach porządkowych, zgłoszeń oraz nakładanych kar są ostateczne, chyba że sama administracja postanowi inaczej.</div>
+          </li>
+        </ul>
+      </article>
+
+      <article id="dc-4" class="rule-section">
+        <div class="section-header">
+          <div class="section-num">4</div>
+          <h2>Postanowienia</h2>
+        </div>
+        <ul class="rule-list">
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Dołączenie na Discord oznacza akceptację regulaminu.</strong> Wchodząc na serwer i biorąc udział w jego życiu, akceptujesz wszystkie postanowienia niniejszego regulaminu.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Administracja może zmieniać regulamin w dowolnym momencie.</strong> Administracja zastrzega sobie prawo do wprowadzania zmian, poprawek i nowych zapisów w regulaminie w dowolnym czasie.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-bullet">•</span>
+            <div class="rule-text"><strong>Nie kopiować regulaminu.</strong> Kopiowanie, powielanie lub wykorzystywanie treści niniejszego regulaminu na innych serwerach czy projektach bez zgody autora jest zabronione.</div>
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="bottom-bar">
+      <button type="button" class="back-btn" onclick="navigateTo('home')">← Wróć do wyboru</button>
+      <button type="button" class="switch-btn" onclick="navigateTo('minecraft')">Przejdź do regulaminu Minecraft →</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const VIEWS = {
+  home: document.getElementById('view-home'),
+  minecraft: document.getElementById('view-minecraft'),
+  discord: document.getElementById('view-discord')
+};
+
+function getRouteFromHash() {
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (hash === 'minecraft' || hash === 'mc') return 'minecraft';
+  if (hash === 'discord' || hash === 'dc') return 'discord';
+  return 'home';
+}
+
+function setTheme(route) {
+  document.body.classList.remove('theme-minecraft', 'theme-discord');
+  if (route === 'discord') {
+    document.body.classList.add('theme-discord');
+  } else {
+    document.body.classList.add('theme-minecraft');
+  }
+}
+
+function renderView(route, scrollTop = true) {
+  const validRoute = VIEWS[route] ? route : 'home';
+
+  Object.entries(VIEWS).forEach(([key, el]) => {
+    if (key === validRoute) {
+      el.style.display = 'block';
+      requestAnimationFrame(() => {
+        el.classList.add('active');
+      });
+    } else {
+      el.classList.remove('active');
+      el.style.display = 'none';
+    }
+  });
+
+  setTheme(validRoute);
+
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+function navigateTo(route) {
+  const validRoute = VIEWS[route] ? route : 'home';
+  const targetHash = validRoute === 'home' ? '' : `#${validRoute}`;
+
+  if (window.location.hash !== targetHash) {
+    window.location.hash = targetHash;
+  } else {
+    renderView(validRoute, true);
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  renderView(getRouteFromHash(), true);
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderView(getRouteFromHash(), true);
+});
+</script>
+</body>
+</html>
